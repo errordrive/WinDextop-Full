@@ -442,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 : _HomeOrientationMode.landscape,
         };
         mirrorBackend =
-            preferences.getString('mirror_backend') ?? 'virtual_display';
+            preferences.getString('mirror_backend') ?? 'auto';
         castMode = preferences.getString('cast_mode') ?? 'simple';
         experimentalWindowManagerEnabled =
             preferences.getBool('experimental_dextop_window_manager') ?? false;

@@ -40,14 +40,14 @@ jobs:
         run: flutter build apk --flavor github --release --target-platform android-arm64 --dart-define=DISTRIBUTION_CHANNEL=github
 
       - name: Rename APK
-        run: cp build/app/outputs/flutter-apk/app-github-release.apk WinDextop-v2.apk && ls -lh WinDextop-v2.apk
+        run: cp build/app/outputs/flutter-apk/app-github-release.apk WinDextop-v3.apk && ls -lh WinDextop-v3.apk
 
       - name: Upload APK artifact
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: windextop-v2-apk
-          path: WinDextop-v2.apk
+          name: windextop-v3-apk
+          path: WinDextop-v3.apk
           if-no-files-found: error
 
       - name: Publish APK to GitHub Release
@@ -56,7 +56,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="windextop-build-${{ github.run_number }}"
-          gh release create "$TAG" WinDextop-v2.apk \
-            --title "WinDextop v2 build ${{ github.run_number }}" \
-            --notes "WinDextop full fork of Dextop (GPL-3.0-or-later, credit NarYuki). Release APK (arm64, debug-signed) for Galaxy M53 test: System DeX mode first, Book mode fallback, Linux after desktop stable." \
-            || gh release upload "$TAG" WinDextop-v2.apk --clobber
+          gh release create "$TAG" WinDextop-v3.apk \
+            --title "WinDextop v3 build ${{ github.run_number }}" \
+            --notes "WinDextop v3: Windows 11 Liquid Glass shell + full Dextop engine (GPL fork) (GPL-3.0-or-later, credit NarYuki). Release APK (arm64, debug-signed) for Galaxy M53 test: System DeX mode first, Book mode fallback, Linux after desktop stable." \
+            || gh release upload "$TAG" WinDextop-v3.apk --clobber

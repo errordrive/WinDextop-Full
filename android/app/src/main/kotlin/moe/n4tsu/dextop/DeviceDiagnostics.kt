@@ -36,7 +36,7 @@ internal class DeviceDiagnostics(private val context: Context) {
                             info.packageName == "moe.shizuku.privileged.api" ||
                             info.packageName == "moe.shizuku.manager" ||
                             info.permissions?.any {
-                                it.name == "moe.shizuku.manager.permission.API_V23"
+                                it.name.endsWith(".permission.API_V23")
                             } == true
                         )
                 }

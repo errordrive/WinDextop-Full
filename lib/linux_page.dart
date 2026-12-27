@@ -339,14 +339,22 @@ class _LinuxPageState extends State<LinuxPage> {
         .where((c) => const ['debian', 'ubuntu'].contains(c.distro))
         .firstOrNull;
     if (target == null) return;
-    await preferences.remove(LinuxFirstRun.prepareKey);
+    // WinDextop v3: keep failed sources queued for retry instead of losing them.
+    final failed = <String>[];
     for (final source in sources) {
       try {
         await _channel.invokeMethod<bool>('storeSourcePrepare', {
           'id': target.id,
           'source': source,
         });
-      } on PlatformException catch (_) {}
+      } on PlatformException catch (_) {
+        failed.add(source);
+      }
+    }
+    if (failed.isEmpty) {
+      await preferences.remove(LinuxFirstRun.prepareKey);
+    } else {
+      await preferences.setStringList(LinuxFirstRun.prepareKey, failed);
     }
   }
 

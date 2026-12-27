@@ -1,5 +1,30 @@
 # Changelog
 
+## WinDextop v3.0.0 (2026-12-27) — fork changes
+
+Real merge, not a rebrand: the Windows 11 Liquid Glass shell is now the app's
+main/home UI, and the full Dextop engine (System DeX, Book, Linux, gaming,
+Android Auto) runs from its Desktop Mode entry. GPL-3.0-or-later, credit NarYuki.
+
+### New
+* Windows 11 shell as launcher/home: wallpaper-derived Liquid Glass taskbar,
+  Start, Search, Task View, Widgets, Quick Settings, calendar/notifications,
+  window manager (drag/resize/snap), File Explorer, Browser, Notes, Calculator,
+  Clock, Settings, Diagnostics. Default background = phone's current wallpaper.
+* Desktop Mode window (Overview/Desktop/Linux & Gaming/About tabs) launching
+  the Dextop engine; secondary-display opens still route to DesktopActivity.
+
+### Bug fixes vs upstream Dextop 2.0.0
+* Galaxy A/M/E/J (no DeX, e.g. M53) no longer classified DeX-capable: AOSP
+  freeform profile + Book default + one-time migration of persisted "system"
+  window manager (#97/#21/#86 black/popup HOME, fullscreen apps).
+* Mirror backend defaults to auto with fallbacks; error detail no longer empty (#30).
+* Shizuku-fork providers detected by `.permission.API_V23` suffix and live
+  binder, ending the wireless-debugging popup loop (#98).
+* Imported keyboard themes with bad colors no longer crash settings persistently.
+* Linux Store first-run sources are kept for retry on failure instead of lost.
+* Samsung desktop settings toggle no longer throws unhandled on backup failure.
+
 ## [2.0.0-beta.2](https://github.com/NarYuki/Dextop/compare/v2.0.0-beta.1...v2.0.0-beta.2) (2026-11-18)
 
 

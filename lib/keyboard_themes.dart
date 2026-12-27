@@ -169,8 +169,11 @@ class _KeyboardThemesPageState extends State<KeyboardThemesPage> {
   }
 
   Color _color(Map<String, dynamic> theme, String key) {
-    final value = theme[key] as String? ?? '#FFFFFF';
-    return Color(int.parse(value.substring(1), radix: 16) | 0xFF000000);
+    // WinDextop v3: imported themes may carry missing/non-hex colors; never crash.
+    final raw = theme[key];
+    final value = raw is String ? raw : '#FFFFFF';
+    final hex = value.startsWith('#') ? value.substring(1) : value;
+    return Color((int.tryParse(hex, radix: 16) ?? 0xFFFFFF) | 0xFF000000);
   }
 
   Future<void> _select(String id) async {

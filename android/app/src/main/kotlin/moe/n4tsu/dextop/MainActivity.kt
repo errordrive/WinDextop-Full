@@ -157,8 +157,16 @@ open class MainActivity : FlutterActivity() {
      */
     private fun applyDefaultWindowManager() {
         val preferences = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+        val environment = DesktopEnvironmentRegistry.current()
+        // WinDextop v3: installs that persisted "system" on a no-DeX Samsung
+        // (M53/A-series) stay broken unless migrated to Book once.
+        if (environment.id == "samsung_no_dex" &&
+            preferences.getString("flutter.window_manager", null) == "system") {
+            preferences.edit().putString("flutter.window_manager", "dextop_book").apply()
+            return
+        }
         if (preferences.contains("flutter.window_manager")) return
-        preferences.edit().putString("flutter.window_manager", DesktopEnvironmentRegistry.current().defaultWindowManager).apply()
+        preferences.edit().putString("flutter.window_manager", environment.defaultWindowManager).apply()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1021,6 +1029,9 @@ open class MainActivity : FlutterActivity() {
      */
     private fun shouldUseEmbeddedRuntime(providers: List<PrivilegeProvider>): Boolean {
         if (!DistributionPrivilegeBootstrap.included) return false
+        // WinDextop v3 (#98): a live Shizuku binder means an external provider
+        // exists even if its package/permission name is not in our list.
+        if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) return false
         if (providers.isEmpty()) return true
         val preferences = getSharedPreferences("dextop_privilege_provider", MODE_PRIVATE)
         val lastMode = preferences.getString("last_mode", null)
@@ -1048,7 +1059,7 @@ open class MainActivity : FlutterActivity() {
                         packageName == SHEVERY_PACKAGE ||
                         packageName == "moe.shizuku.privileged.api" ||
                         packageName == "moe.shizuku.manager" ||
-                        info.permissions?.any { it.name == SHIZUKU_PERMISSION } == true
+                        info.permissions?.any { it.name.endsWith(".permission.API_V23") } == true
                     )
             }
             .map { info ->

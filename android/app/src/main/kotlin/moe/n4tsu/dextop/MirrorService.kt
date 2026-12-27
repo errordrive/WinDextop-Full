@@ -13363,7 +13363,7 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
         // "virtual_display" selection from a previous build.
         if (useLegacyPixelMirrorProfile) return null
         val configuredBackend = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
-            .getString("flutter.mirror_backend", "virtual_display") ?: "virtual_display"
+            .getString("flutter.mirror_backend", "auto") ?: "auto"
         return configuredBackend.takeUnless { it == "auto" }
     }
 

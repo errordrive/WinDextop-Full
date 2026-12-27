@@ -16,6 +16,12 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.SET_WALLPAPER_HINTS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Plasma tray: Wi-Fi and network state. Changes go through the privileged shell. -->
@@ -109,6 +115,39 @@
               android:resource="@style/NormalTheme"
               />
         </activity>
+
+        <!-- WinDextop v3: Windows 11 Liquid Glass shell is the main/home UI.
+             Desktop Mode inside it launches the Dextop engine activity. -->
+        <activity
+            android:name="com.nayem.windextop.WindowsShellActivity"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:theme="@style/WinDextopShellTheme"
+            android:configChanges="orientation|screenSize|keyboardHidden|density|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name="com.nayem.windextop.NotificationService"
+            android:exported="false"
+            android:label="WinDextop notifications"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <provider
+            android:name="com.nayem.windextop.FileShareProvider"
+            android:authorities="com.nayem.windextop.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <activity
             android:name=".DesktopActivity"
             android:label="@string/app_name"
@@ -132,10 +171,6 @@
             android:noHistory="true"
             android:autoRemoveFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
         </activity>
         <!-- Desktop layer of the Dextop window manager. Started as a
              secondary HOME on the Dextop display so it always stays below

@@ -198,7 +198,7 @@ internal class DisplayMirrorBackend(
                 return attempts
             }
             val error = result.exceptionOrNull()!!
-            attempts += StrategyAttempt(id, false, error.message.orEmpty())
+            attempts += StrategyAttempt(id, false, error.toString())
             OperationLog.w(context, "DisplayBackend", "mirror strategy=$id failed", error)
         }
         error(moe.n4tsu.dextop.InlineStrings.format(moe.n4tsu.dextop.localText("uiNoCompatibleMirrorBackend0"), attempts.joinToString { "${it.strategy}=${it.detail}" }))

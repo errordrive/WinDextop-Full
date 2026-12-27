@@ -23,8 +23,19 @@ internal object DeviceProfiles {
         ) {
             DesktopEnvironmentRegistry.samsungDex()
         },
-        DesktopEnvironmentRule("samsung_dex", DeviceMatch(manufacturers = setOf("samsung"))) {
-            DesktopEnvironmentRegistry.samsungDex()
+        DesktopEnvironmentRule("samsung_dex", DeviceMatch(manufacturers = setOf("samsung"))) { identity ->
+            // WinDextop v3 fix (#97/#21/#86): Galaxy A/M/E/J series have no Samsung
+            // DeX; classifying every Samsung as DeX-capable gave black/popup HOME
+            // and fullscreen apps (e.g. Galaxy M53 SM-M536, A06). Those models use
+            // the AOSP freeform profile with Book as default window manager.
+            val model = identity.model.uppercase()
+            val noDexSeries = listOf("SM-A", "SM-M", "SM-E", "SM-J").any { model.startsWith(it) }
+            if (noDexSeries) {
+                DesktopEnvironmentRegistry.aospFreeform(identity)
+                    .copy(id = "samsung_no_dex", defaultWindowManager = "dextop_book")
+            } else {
+                DesktopEnvironmentRegistry.samsungDex()
+            }
         },
         // Xperia Launcher starts SecondaryDisplayLauncher on the trusted
         // recording display, which pauses the mirror (verified on A401SO,

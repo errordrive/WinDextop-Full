@@ -43,10 +43,14 @@ class _SamsungExperimentalSettingsTileState
   }
 
   Future<void> update(bool value) async {
-    if (value) await widget.bridge.backupSamsungDesktopSettings();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('experimental_samsung_desktop_settings', value);
-    if (mounted) setState(() => enabled = value);
+    try {
+      if (value) await widget.bridge.backupSamsungDesktopSettings();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('experimental_samsung_desktop_settings', value);
+      if (mounted) setState(() => enabled = value);
+    } catch (_) {
+      if (mounted) setState(() {});
+    }
   }
 
   @override
