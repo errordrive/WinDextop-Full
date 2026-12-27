@@ -52,12 +52,12 @@ mod jni_bridge {
     use jni::JNIEnv;
 
     #[no_mangle]
-    pub extern "system" fn Java_com_nayem_windextop_RustCore_nativeSpringStep(
-        env: JNIEnv,
-        _class: JClass,
+    pub extern "system" fn Java_com_nayem_windextop_RustCore_nativeSpringStep<'a>(
+        mut env: JNIEnv<'a>,
+        _class: JClass<'a>,
         x: jdouble, v: jdouble, target: jdouble,
         stiffness: jdouble, damping: jdouble, dt: jdouble,
-    ) -> JDoubleArray {
+    ) -> JDoubleArray<'a> {
         let (nx, nv) = spring_step(x, v, target, stiffness, damping, dt);
         let arr = env.new_double_array(2).expect("array");
         env.set_double_array_region(&arr, 0, &[nx, nv]).expect("set");
@@ -65,9 +65,9 @@ mod jni_bridge {
     }
 
     #[no_mangle]
-    pub extern "system" fn Java_com_nayem_windextop_RustCore_nativeSnapRect(
-        env: JNIEnv, _class: JClass, zone: jint, w: jint, h: jint,
-    ) -> JIntArray {
+    pub extern "system" fn Java_com_nayem_windextop_RustCore_nativeSnapRect<'a>(
+        mut env: JNIEnv<'a>, _class: JClass<'a>, zone: jint, w: jint, h: jint,
+    ) -> JIntArray<'a> {
         let r = snap_rect(zone, w, h);
         let arr = env.new_int_array(4).expect("array");
         env.set_int_array_region(&arr, 0, &r).expect("set");
