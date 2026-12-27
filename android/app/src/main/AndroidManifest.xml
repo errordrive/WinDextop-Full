@@ -116,12 +116,14 @@
               />
         </activity>
 
-        <!-- WinDextop v3: Windows 11 Liquid Glass shell is the main/home UI.
-             Desktop Mode inside it launches the Dextop engine activity. -->
+        <!-- WinDextop v5: Windows 11 Liquid Glass desktop is the main/home UI,
+             landscape only (no portrait page). Desktop Mode inside it launches
+             the Dextop engine activity. -->
         <activity
             android:name="com.nayem.windextop.WindowsShellActivity"
             android:label="@string/app_name"
             android:exported="true"
+            android:screenOrientation="sensorLandscape"
             android:launchMode="singleTask"
             android:resizeableActivity="true"
             android:theme="@style/WinDextopShellTheme"

@@ -161,6 +161,7 @@ class Desktop(
         }
         view.isClickable = true
         panelLayer.addView(view, lp)
+        Anim.panelIn(view, Ui.dp(ctx, 28f).toFloat())
         view.post {
             val loc = IntArray(2); view.getLocationInWindow(loc)
             Glass.refreshAll()
@@ -196,6 +197,7 @@ class Desktop(
         panelLayer.addView(menu, Ui.flp(menuW, -2).apply {
             leftMargin = x; topMargin = y
         })
+        Anim.menuIn(menu)
     }
 
     override fun showSnapMenu(windowId: String, anchor: View) {
@@ -211,6 +213,7 @@ class Desktop(
             Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply {
             topMargin = Ui.dp(ctx, 12f)
         })
+        Anim.menuIn(menu)
     }
 
     override fun snapWindow(windowId: String, zone: String) {
@@ -266,14 +269,25 @@ class Desktop(
     // ----------------------------------------------------------- Desktop icons
     override fun refreshDesktopIcons() {
         iconsLayer.removeAllViews()
-        val scroll = ScrollView(ctx).apply {
-            isVerticalScrollBarEnabled = false
-            layoutParams = LinearLayout.LayoutParams(
-                Ui.dp(ctx, 84f), -2)
+        // Windows-style icon grid: fill a column top-to-bottom, then
+        // start the next column to the right.
+        val dm = ctx.resources.displayMetrics
+        val usableH = minOf(dm.widthPixels, dm.heightPixels) - Ui.dp(ctx, TASKBAR_DP + 24f)
+        val tileH = Ui.dp(ctx, 92f)
+        val rows = maxOf(2, usableH / tileH)
+        val grid = Ui.hbox(ctx)
+        iconsLayer.addView(grid)
+        var column = Ui.vbox(ctx)
+        grid.addView(column, Ui.lp(Ui.dp(ctx, 88f), -2))
+        var inColumn = 0
+        fun nextSlot() {
+            inColumn++
+            if (inColumn >= rows) {
+                inColumn = 0
+                column = Ui.vbox(ctx)
+                grid.addView(column, Ui.lp(Ui.dp(ctx, 88f), -2))
+            }
         }
-        val column = Ui.vbox(ctx)
-        scroll.addView(column)
-        iconsLayer.addView(scroll)
 
         fun desktopTile(label: String, icon: android.graphics.drawable.Drawable,
                         onClick: () -> Unit, onLong: (View) -> Unit) {
@@ -287,7 +301,9 @@ class Desktop(
                     }
                 }
             }
-            column.addView(tile, Ui.lp(-1, -2).apply { bottomMargin = Ui.dp(ctx, 4f) })
+            Anim.pressMagnify(tile)
+            column.addView(tile, Ui.lp(-1, tileH))
+            nextSlot()
         }
 
         for (id in listOf("desktopmode", "explorer", "browser", "notes", "calculator", "clock",
@@ -346,6 +362,7 @@ class Desktop(
                 contentDescription = label
                 setOnClickListener { onClick() }
                 if (onLong != null) setOnLongClickListener { onLong(this); true }
+                Anim.pressMagnify(this)
                 background = if (focused)
                     Ui.rounded(Color.argb(150, 255, 255, 255), 10f, ctx,
                         Color.argb(170, 255, 255, 255))

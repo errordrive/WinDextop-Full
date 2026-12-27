@@ -1,5 +1,27 @@
 # Changelog
 
+## WinDextop v5.0.0 (2026-12-27) — fork changes
+
+Phone-tested v4 feedback round: remove the portrait default page,
+professional Windows main page, animations that actually work, Rust core.
+
+### Fixed / new
+* Portrait default home page removed: the app opens directly into the
+  landscape Windows 11 desktop (sensorLandscape shell).
+* Professional Windows layout: desktop icon grid (columns like Windows),
+  centered Liquid Glass taskbar, Start/Search/Task View/Widgets,
+  notification center + calendar, quick settings, context menus,
+  snap layouts.
+* Animations wired to real UI events: window spring open/close,
+  genie minimize/restore, animated maximize/snap bounds, panel
+  slide+fade, menu pop, taskbar/desktop-icon press magnification.
+* Rust native core (rust/windextop-core, JNI): spring physics integrated
+  per frame, snap-zone geometry, dock magnification curve, glass blur
+  radius. Built for arm64 in CI with cargo test; Diagnostics shows
+  Rust core PASS/FAIL.
+* Kept: fullscreen app default, no dummy window, raised DPI + scale
+  picker, full Dextop engine, GPL-3.0-or-later, NarYuki credit.
+
 ## WinDextop v4.0.0 (2026-12-27) — fork changes
 
 Phone-tested v3 feedback round: fullscreen apps, Apple-level Liquid Glass

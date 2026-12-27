@@ -66,6 +66,7 @@ class WinManager(
         windows[id] = win
         container.addView(win.root)
         focus(id)
+        Anim.windowIn(win.root)
         onChanged()
     }
 
@@ -263,16 +264,14 @@ class WinManager(
         val lp = win.root.layoutParams as FrameLayout.LayoutParams
         if (!win.maximized) saveBounds(win)
         win.maximized = false
-        when (zone) {
-            "left" -> { lp.leftMargin = 0; lp.topMargin = 0; lp.width = w / 2; lp.height = h }
-            "right" -> { lp.leftMargin = w / 2; lp.topMargin = 0; lp.width = w - w / 2; lp.height = h }
-            "top-left" -> { lp.leftMargin = 0; lp.topMargin = 0; lp.width = w / 2; lp.height = h / 2 }
-            "top-right" -> { lp.leftMargin = w / 2; lp.topMargin = 0; lp.width = w - w / 2; lp.height = h / 2 }
-            "bottom-left" -> { lp.leftMargin = 0; lp.topMargin = h / 2; lp.width = w / 2; lp.height = h - h / 2 }
-            "bottom-right" -> { lp.leftMargin = w / 2; lp.topMargin = h / 2; lp.width = w - w / 2; lp.height = h - h / 2 }
-            "full" -> { maximize(win); return }
+        if (zone == "full") { maximize(win); return }
+        val zoneId = when (zone) {
+            "left" -> 0; "right" -> 1; "top-left" -> 2; "top-right" -> 3
+            "bottom-left" -> 4; "bottom-right" -> 5; else -> 6
         }
-        win.root.layoutParams = lp
+        // Snap geometry from the Rust core; bounds animate with its spring.
+        val r = RustCore.snapRect(zoneId, w, h)
+        Anim.bounds(win.root, r[0], r[1], r[2], r[3])
     }
 
     private fun saveBounds(win: Win) {
@@ -283,18 +282,12 @@ class WinManager(
 
     private fun maximize(win: Win) {
         if (!win.maximized) saveBounds(win)
-        val lp = win.root.layoutParams as FrameLayout.LayoutParams
-        lp.leftMargin = 0; lp.topMargin = 0
-        lp.width = container.width; lp.height = container.height
-        win.root.layoutParams = lp
+        Anim.bounds(win.root, 0, 0, container.width, container.height)
         win.maximized = true
     }
 
     private fun unmaximize(win: Win) {
-        val lp = win.root.layoutParams as FrameLayout.LayoutParams
-        lp.leftMargin = win.savedX; lp.topMargin = win.savedY
-        lp.width = win.savedW; lp.height = win.savedH
-        win.root.layoutParams = lp
+        Anim.bounds(win.root, win.savedX, win.savedY, win.savedW, win.savedH)
         win.maximized = false
     }
 
@@ -308,21 +301,33 @@ class WinManager(
 
     fun minimize(id: String) {
         val win = windows[id] ?: return
+        if (win.minimized) return
         win.minimized = true
-        win.root.visibility = View.GONE
+        Anim.minimizeOut(win.root) {
+            if (win.minimized) win.root.visibility = View.GONE
+        }
         if (focusedId == id) focusedId = windows.values.lastOrNull { !it.minimized }?.id
         onChanged()
     }
 
     fun minimizeAll() {
-        windows.values.forEach { it.minimized = true; it.root.visibility = View.GONE }
+        windows.values.forEach { win ->
+            if (!win.minimized) {
+                win.minimized = true
+                Anim.minimizeOut(win.root) {
+                    if (win.minimized) win.root.visibility = View.GONE
+                }
+            }
+        }
         focusedId = null
         onChanged()
     }
 
     private fun restore(win: Win) {
+        val wasMinimized = win.minimized
         win.minimized = false
         win.root.visibility = View.VISIBLE
+        if (wasMinimized) Anim.restoreIn(win.root)
     }
 
     fun focus(id: String) {
@@ -347,7 +352,7 @@ class WinManager(
 
     fun close(id: String) {
         val win = windows.remove(id) ?: return
-        container.removeView(win.root)
+        Anim.windowOut(win.root) { container.removeView(win.root) }
         if (focusedId == id) focusedId = windows.values.lastOrNull { !it.minimized }?.id
         onChanged()
     }

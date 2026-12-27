@@ -121,6 +121,10 @@ object Diagnostics {
             "#${it.displayId} ${it.name} ${it.mode.physicalWidth}x${it.mode.physicalHeight}" +
                 if (it.displayId != Display.DEFAULT_DISPLAY) " (secondary)" else " (default)"
         }
+        list.add(Probe("Rust core", if (RustCore.available) "PASS" else "FAIL",
+            if (RustCore.available)
+                "libwindextop_core.so loaded; spring/snap/magnify run in Rust"
+            else "native library missing; Kotlin fallback active"))
         list.add(Probe("Displays", "INFO", displays))
 
         val journal = Prefs.overlayJournal
