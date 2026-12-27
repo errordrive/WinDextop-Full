@@ -9738,7 +9738,7 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
     }
 
     /** Desktop logical density for a screen's real one (as for a host Surface). */
-    private fun desktopDensityFor(screenDpi: Int) = (160 + screenDpi / 160f * 24).toInt().coerceIn(160, 320)
+    private fun desktopDensityFor(screenDpi: Int) = (160 + screenDpi / 160f * 48).toInt().coerceIn(200, 360) // WinDextop v4: higher DPI, original-feel scale
 
     /**
      * The desktop density for an external screen: the scale chosen in Book's settings, else from

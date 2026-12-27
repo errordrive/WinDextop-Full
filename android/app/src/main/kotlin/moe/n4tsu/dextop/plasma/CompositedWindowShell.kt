@@ -966,28 +966,43 @@ internal abstract class CompositedWindowShell(
         window.icon = appRepository.icon(packageName)
         window.desktop = currentDesktop
         window.pendingAdoption = adoptTask
-        window.frame.set(frame)
+        // WinDextop v4: Android apps open maximized/fullscreen by default;
+        // the windowed frame is kept as the restore size (restore button/snap).
+        if (book && !packageName.startsWith("linux")) {
+            window.restoreFrame = Rect(frame)
+            window.maximized = true
+            window.frame.set(workArea())
+        } else window.frame.set(frame)
         if (autoMode) {
             window.maximized = true
             window.view.titleBar.visibility = View.GONE
         }
         windows += window
-        val params = FrameLayout.LayoutParams(frame.width() + grip * 2, frame.height() + grip * 2)
+        val params = FrameLayout.LayoutParams(window.frame.width() + grip * 2, window.frame.height() + grip * 2)
         windowsLayer.addView(window.view, params)
-        window.view.x = (frame.left - grip).toFloat()
-        window.view.y = (frame.top - grip).toFloat()
+        window.view.x = (window.frame.left - grip).toFloat()
+        window.view.y = (window.frame.top - grip).toFloat()
         // KWin "Scale" open effect, with live content; Book's is Material's emphasized decelerate.
+        // WinDextop v4: no dummy/placeholder window flash — stay invisible
+        // until the app surface is ready, then spring in (see onSurfaceReady).
         window.view.alpha = 0f
-        window.view.scaleX = if (book) .92f else .86f
-        window.view.scaleY = if (book) .92f else .86f
-        window.view.animate().alpha(1f).scaleX(1f).scaleY(1f)
-            .setDuration(settings.duration(if (book) 320L else PlasmaTheme.LONG_MS + 60))
-            .setInterpolator(if (book) BOOK_DECELERATE else PlasmaTheme.outCubic).start()
+        window.view.scaleX = if (book) .94f else .86f
+        window.view.scaleY = if (book) .94f else .86f
+        if (packageName.startsWith("linux")) {
+            window.view.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setDuration(settings.duration(320L))
+                .setInterpolator(android.view.animation.OvershootInterpolator(1.1f)).start()
+        }
         activate(window)
         return window
     }
 
     override fun onSurfaceReady(window: V2Window, surface: Surface, width: Int, height: Int) {
+        if (window.view.alpha == 0f && !window.minimized) {
+            window.view.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setDuration(settings.duration(380L))
+                .setInterpolator(android.view.animation.OvershootInterpolator(1.15f)).start()
+        }
         if (window.packageName.startsWith("linux-launch:") || window.packageName.startsWith("linux-error:")) return
         // Steam Deck Mode shows its cover until gamescope maps.
         if (window.steamMode != null && window.linuxXid == 0) return
@@ -4612,7 +4627,7 @@ internal abstract class CompositedWindowShell(
                     else { active.view.content.requestFocus(); active.view.content.requestPointerCapture() }
                     true
                 }
-                meta && code == KeyEvent.KEYCODE_TAB -> {
+                (meta || alt) && code == KeyEvent.KEYCODE_TAB -> {
                     val view = switcher
                     if (view == null) {
                         if (!switcherRequested) showSwitcher(shift)
@@ -4622,6 +4637,8 @@ internal abstract class CompositedWindowShell(
                     }
                     true
                 }
+                alt && code == KeyEvent.KEYCODE_F4 -> { active?.let(::close); true }
+                meta && code == KeyEvent.KEYCODE_L -> { leave(LeaveAction.SLEEP); true }
                 meta && code == KeyEvent.KEYCODE_SPACE -> { showKRunner(); true }
                 meta && (code == KeyEvent.KEYCODE_W || code == KeyEvent.KEYCODE_G) -> { toggleOverview(); true }
                 meta && code == KeyEvent.KEYCODE_D -> { togglePeek(); true }

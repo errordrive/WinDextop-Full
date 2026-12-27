@@ -32,7 +32,10 @@ internal object DeviceProfiles {
             val noDexSeries = listOf("SM-A", "SM-M", "SM-E", "SM-J").any { model.startsWith(it) }
             if (noDexSeries) {
                 DesktopEnvironmentRegistry.aospFreeform(identity)
-                    .copy(id = "samsung_no_dex", defaultWindowManager = "dextop_book")
+                    .copy(id = "samsung_no_dex", defaultWindowManager = "dextop_book",
+                        // WinDextop v4: apps fill their window display instead of opening
+                        // as a freeform window nested inside it (M53 screenshot bug).
+                        fullscreenApplicationDisplays = true)
             } else {
                 DesktopEnvironmentRegistry.samsungDex()
             }

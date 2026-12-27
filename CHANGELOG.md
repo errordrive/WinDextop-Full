@@ -1,5 +1,24 @@
 # Changelog
 
+## WinDextop v4.0.0 (2026-12-27) — fork changes
+
+Phone-tested v3 feedback round: fullscreen apps, Apple-level Liquid Glass
+material over the full Windows 11 vibe, premium animation, higher DPI.
+
+### Fixed / new
+* Apps open maximized/fullscreen by default (restore/snap for windowed);
+  app displays use fullscreen windowing on Samsung no-DeX (M53) so no more
+  window nested inside a window with double headers.
+* No dummy/placeholder window flash on app launch: window stays invisible
+  until the app surface is ready, then springs in.
+* Higher desktop DPI (density formula raised; display-scale picker in Book
+  settings Auto/100-200% still applies).
+* Apple Liquid Glass material: translucent glass surfaces over wallpaper,
+  specular hairline borders, floating glass dock with magnification,
+  glass Start/menu/volume OSD, Apple system-blue accent, spring motion.
+* Shortcuts: Alt+Tab task switcher, Alt+F4 close, Meta+L lock/sleep
+  (Meta+Tab, snap, virtual desktops, overview already present).
+
 ## WinDextop v3.0.0 (2026-12-27) — fork changes
 
 Real merge, not a rebrand: the Windows 11 Liquid Glass shell is now the app's

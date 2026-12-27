@@ -510,7 +510,7 @@ internal class BookUi(
     @Composable
     private fun BookMenu(items: List<MenuItem>, dismiss: () -> Unit) {
         val colors = MaterialTheme.colorScheme
-        Surface(Modifier.widthIn(min = 220.dp, max = 340.dp).blockPointer(), shape = RoundedCornerShape(16.dp), color = colors.surfaceContainer,
+        Surface(Modifier.widthIn(min = 220.dp, max = 340.dp).blockPointer(), shape = RoundedCornerShape(20.dp), color = colors.surfaceContainer.copy(alpha = .78f), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .32f)), shadowElevation = 20.dp,
             shadowElevation = 0.dp) {
             Column(Modifier.padding(vertical = 8.dp)) {
                 items.forEach { item ->
@@ -606,7 +606,7 @@ internal class BookUi(
             AnimatedVisibility(volume != null, Modifier.align(Alignment.BottomCenter).padding(bottom = DOCK + 24.dp),
                 enter = fadeIn() + scaleIn(initialScale = .9f), exit = fadeOut() + scaleOut(targetScale = .9f)) {
                 val (level, muted) = volume ?: (0f to false)
-                Surface(shape = CircleShape, color = colors.surfaceContainerHigh) {
+                Surface(shape = CircleShape, color = colors.surfaceContainerHigh.copy(alpha = .72f), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .35f)), shadowElevation = 18.dp) {
                     Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Sym(if (muted || level <= 0f) "volume_off" else "volume_up", colors.onSurface, 22.dp, filled = true)
@@ -738,7 +738,11 @@ internal class BookUi(
             dockRect.contains(drag!!.x, drag!!.y)
         Box(
             Modifier.fillMaxWidth().height(DOCK).offset { IntOffset(0, offset.roundToPx()) }
-                .background(if (pinTarget) colors.primaryContainer else colors.surfaceContainer.copy(alpha = .94f))
+                .padding(horizontal = 14.dp, vertical = 6.dp)
+                .shadow(24.dp, RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(28.dp))
+                .background(if (pinTarget) colors.primaryContainer else colors.surfaceContainer.copy(alpha = .58f))
+                .border(1.dp, Color.White.copy(alpha = .38f), RoundedCornerShape(28.dp))
                 .onScreen { bar = it; dockRect = it }
                 .pointerButtons(onHover = { inside ->
                     handler.removeCallbacks(hideDock)
@@ -816,7 +820,7 @@ internal class BookUi(
             running -> 6.dp
             else -> 0.dp
         }, MaterialTheme.motionScheme.fastSpatialSpec(), label = "indicator")
-        val lift by animateFloatAsState(if (hovered) 1.08f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "lift")
+        val lift by animateFloatAsState(if (hovered) 1.28f else 1f, spring(dampingRatio = .55f, stiffness = 380f), label = "lift")
         Column(Modifier.padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
@@ -872,8 +876,10 @@ internal class BookUi(
                 onClick = {},
                 modifier = Modifier.width(launcherWidth).height(launcherHeightDp.dp - PANEL_SHADOW * 2)
                     .onScreen { launcherBounds = it },
-                shape = RoundedCornerShape(28.dp),
-                color = colors.surfaceContainer,
+                shape = RoundedCornerShape(32.dp),
+                color = colors.surfaceContainer.copy(alpha = .72f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .35f)),
+                shadowElevation = 28.dp,
             ) {
                 Column(Modifier.fillMaxSize().padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

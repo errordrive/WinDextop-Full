@@ -67,10 +67,23 @@ internal object BookTheme {
     }
 
     /** The device's dynamic scheme (Material You), or the baseline one before Android 12. */
-    fun scheme(context: Context, dark: Boolean): ColorScheme =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    fun scheme(context: Context, dark: Boolean): ColorScheme {
+        val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else if (dark) darkColorScheme() else lightColorScheme()
+        // WinDextop v4 Apple Liquid Glass: translucent glass surfaces over the
+        // wallpaper, Apple system blue accent, hairline separators.
+        val glass = if (dark) Color(0xFF1C1C22) else Color(0xFFF5F5F8)
+        return base.copy(
+            primary = if (dark) Color(0xFF0A84FF) else Color(0xFF007AFF),
+            surface = glass.copy(alpha = .82f),
+            surfaceContainer = glass.copy(alpha = .68f),
+            surfaceContainerHigh = glass.copy(alpha = .78f),
+            surfaceContainerHighest = glass.copy(alpha = .88f),
+            surfaceContainerLow = glass.copy(alpha = .55f),
+            outlineVariant = (if (dark) Color.White else Color.Black).copy(alpha = .14f),
+        )
+    }
 
     /** The same scheme in the roles the compositor's own views (windows, menus, applets) draw with. */
     fun palette(context: Context, settings: PlasmaSettings): PlasmaPalette {
