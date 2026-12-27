@@ -119,8 +119,8 @@ def render_android(arb: dict[str, str], default: bool) -> str:
     lines = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>"]
     if default:
         lines.extend([
-            '    <string name="app_name" translatable="false">Dextop</string>',
-            '    <string name="quick_settings_tile_label" translatable="false">Dextop</string>',
+            '    <string name="app_name" translatable="false">WinDextop</string>',
+            '    <string name="quick_settings_tile_label" translatable="false">WinDextop</string>',
         ])
     for arb_key, resource_key in ANDROID_KEYS.items():
         lines.append(f'    <string name="{resource_key}">{escape(arb[arb_key])}</string>')
