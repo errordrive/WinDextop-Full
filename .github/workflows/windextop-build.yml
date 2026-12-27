@@ -36,11 +36,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build debug APK (github flavor)
-        run: flutter build apk --flavor github --debug --dart-define=DISTRIBUTION_CHANNEL=github
+      - name: Build release APK arm64 (github flavor)
+        run: flutter build apk --flavor github --release --target-platform android-arm64 --dart-define=DISTRIBUTION_CHANNEL=github
 
       - name: Rename APK
-        run: cp build/app/outputs/flutter-apk/app-github-debug.apk WinDextop-v2.apk && ls -lh WinDextop-v2.apk
+        run: cp build/app/outputs/flutter-apk/app-github-release.apk WinDextop-v2.apk && ls -lh WinDextop-v2.apk
 
       - name: Upload APK artifact
         continue-on-error: true
@@ -58,5 +58,5 @@ jobs:
           TAG="windextop-build-${{ github.run_number }}"
           gh release create "$TAG" WinDextop-v2.apk \
             --title "WinDextop v2 build ${{ github.run_number }}" \
-            --notes "WinDextop full fork of Dextop (GPL-3.0-or-later, credit NarYuki). Debug APK for Galaxy M53 test: System DeX mode first, Book mode fallback, Linux after desktop stable." \
+            --notes "WinDextop full fork of Dextop (GPL-3.0-or-later, credit NarYuki). Release APK (arm64, debug-signed) for Galaxy M53 test: System DeX mode first, Book mode fallback, Linux after desktop stable." \
             || gh release upload "$TAG" WinDextop-v2.apk --clobber

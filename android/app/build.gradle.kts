@@ -129,8 +129,11 @@ android {
 
     buildTypes {
         release {
-            if (releaseSigningReady) {
-                signingConfig = signingConfigs.getByName("release")
+            // WinDextop fork: no upstream keystore, sign release with debug key so it installs.
+            signingConfig = if (releaseSigningReady) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
