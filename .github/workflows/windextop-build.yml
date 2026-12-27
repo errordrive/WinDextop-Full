@@ -47,8 +47,9 @@ jobs:
           cargo install cargo-ndk --locked
           export ANDROID_NDK_HOME="${ANDROID_NDK_ROOT:-$(ls -d $ANDROID_SDK_ROOT/ndk/* | sort -V | tail -1)}"
           echo "NDK: $ANDROID_NDK_HOME"
-          cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs \
-            --manifest-path rust/windextop-core/Cargo.toml build --release
+          cd rust/windextop-core
+          cargo ndk -t arm64-v8a -o ../../android/app/src/main/jniLibs build --release
+          cd ../..
           ls -lh android/app/src/main/jniLibs/arm64-v8a/libwindextop_core.so
 
       - name: Install dependencies
