@@ -214,22 +214,7 @@ dependencies {
     testImplementation("org.json:json:20240303")
 }
 
-tasks.configureEach {
-    if (name in setOf(
-            "packageGithubRelease",
-            "bundleGithubRelease",
-            "packagePlayRelease",
-            "bundlePlayRelease"
-        )) {
-        doFirst {
-            if (!releaseSigningReady) {
-                throw GradleException(
-                    "Release signing is not configured. Copy .env.example to .env and set DEXTOP_* values."
-                )
-            }
-        }
-    }
-}
+// WinDextop fork: upstream release-signing guard removed; release is debug-signed.
 
 // The home-screen launcher template for Linux applications (see :linuxshortcut), shipped as an asset.
 val linuxShortcutAssets = layout.buildDirectory.dir("generated/linuxshortcut/assets")
