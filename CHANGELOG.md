@@ -1,3 +1,20 @@
+# WinDextop v6 (2026-12-28)
+
+- REMOVED the added dummy shell/home layer completely (WindowsShellActivity and
+  the whole com.nayem.windextop package, Rust core). App entry is the original
+  Dextop flow again: setup -> desktop, exactly like upstream.
+- Upgrades live INSIDE the actual Dextop desktop: Book desktop Liquid Glass
+  material (translucent glass surfaces, specular hairline borders, floating
+  glass dock/taskbar, glass launcher/menus/volume pill, Apple blue accent),
+  spring dock magnification, window spring open on surface-ready.
+- Kept: fullscreen/maximized app default (restore/snap windowed), no dummy
+  window flash, raised DPI + scale picker, Samsung A/M/E/J Book default,
+  mirror fallback, Shizuku-fork detection.
+- Cleanup fix: stale overlay_display_devices cleared on launch when no session
+  is active (twice, like teardown) so "Overlay #1" never lingers after
+  force-stop/uninstall/reinstall.
+- GPL-3.0-or-later, credit NarYuki/Dextop.
+
 # Changelog
 
 ## WinDextop v5.0.0 (2026-12-27) — fork changes

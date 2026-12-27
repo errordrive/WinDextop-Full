@@ -155,6 +155,25 @@ open class MainActivity : FlutterActivity() {
      * Writes the device profile's window manager once, before Flutter reads its
      * preferences, so setup starts on it. A choice the user made is never changed.
      */
+    /**
+     * WinDextop v6 cleanup: if a previous session died (force-stop,
+     * uninstall/reinstall, crash) the overlay display request can survive in
+     * Settings.Global and Android keeps showing "Overlay #1". On launch, when
+     * no desktop session is active, clear it (twice, like teardown) so the
+     * stale overlay never lingers. A live session is never touched.
+     */
+    private fun clearStaleOverlayOnLaunch() {
+        if (MirrorService.isActive()) return
+        val current = runCatching {
+            Settings.Global.getString(contentResolver, "overlay_display_devices")
+        }.getOrNull()
+        if (current.isNullOrEmpty()) return
+        repeat(2) {
+            runCatching { Settings.Global.putString(contentResolver, "overlay_display_devices", "") }
+        }
+        Log.i(logTag, "cleared stale overlay_display_devices on launch")
+    }
+
     private fun applyDefaultWindowManager() {
         val preferences = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
         val environment = DesktopEnvironmentRegistry.current()
@@ -170,6 +189,7 @@ open class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        clearStaleOverlayOnLaunch()
         applyDefaultWindowManager()
         // Settings show the per-brand default until the user changes it.
         getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE).let { prefs ->

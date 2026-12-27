@@ -34,23 +34,6 @@ jobs:
           cache: true
 
 
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android
-
-      - name: Rust core tests
-        run: cargo test --manifest-path rust/windextop-core/Cargo.toml
-
-      - name: Build Rust core for arm64
-        run: |
-          cargo install cargo-ndk --locked
-          export ANDROID_NDK_HOME="${ANDROID_NDK_ROOT:-$(ls -d $ANDROID_SDK_ROOT/ndk/* | sort -V | tail -1)}"
-          echo "NDK: $ANDROID_NDK_HOME"
-          cd rust/windextop-core
-          cargo ndk -t arm64-v8a -o ../../android/app/src/main/jniLibs build --release
-          cd ../..
-          ls -lh android/app/src/main/jniLibs/arm64-v8a/libwindextop_core.so
 
       - name: Install dependencies
         run: flutter pub get
@@ -59,14 +42,14 @@ jobs:
         run: flutter build apk --flavor github --release --target-platform android-arm64 --dart-define=DISTRIBUTION_CHANNEL=github
 
       - name: Rename APK
-        run: cp build/app/outputs/flutter-apk/app-github-release.apk WinDextop-v5.apk && ls -lh WinDextop-v5.apk
+        run: cp build/app/outputs/flutter-apk/app-github-release.apk WinDextop-v6.apk && ls -lh WinDextop-v6.apk
 
       - name: Upload APK artifact
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: windextop-v5-apk
-          path: WinDextop-v5.apk
+          name: windextop-v6-apk
+          path: WinDextop-v6.apk
           if-no-files-found: error
 
       - name: Publish APK to GitHub Release
@@ -75,7 +58,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="windextop-build-${{ github.run_number }}"
-          gh release create "$TAG" WinDextop-v5.apk \
-            --title "WinDextop v5 build ${{ github.run_number }}" \
-            --notes "WinDextop v5: direct landscape Windows desktop (no portrait page), professional Windows 11 layout, working spring animations, Rust native core (GPL fork) (GPL-3.0-or-later, credit NarYuki). Release APK (arm64, debug-signed) for Galaxy M53 test: System DeX mode first, Book mode fallback, Linux after desktop stable." \
-            || gh release upload "$TAG" WinDextop-v5.apk --clobber
+          gh release create "$TAG" WinDextop-v6.apk \
+            --title "WinDextop v6 build ${{ github.run_number }}" \
+            --notes "WinDextop v6: dummy shell removed, original Dextop entry flow restored; Windows 11 Liquid Glass upgrades inside the actual Book desktop, fullscreen apps, stale-overlay cleanup (GPL-3.0-or-later, credit NarYuki). Release APK arm64 for Galaxy M53 test." \
+            || gh release upload "$TAG" WinDextop-v6.apk --clobber
