@@ -510,8 +510,7 @@ internal class BookUi(
     @Composable
     private fun BookMenu(items: List<MenuItem>, dismiss: () -> Unit) {
         val colors = MaterialTheme.colorScheme
-        Surface(Modifier.widthIn(min = 220.dp, max = 340.dp).blockPointer(), shape = RoundedCornerShape(20.dp), color = colors.surfaceContainer.copy(alpha = .78f), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .32f)), shadowElevation = 20.dp,
-            shadowElevation = 0.dp) {
+        Surface(Modifier.widthIn(min = 220.dp, max = 340.dp).blockPointer(), shape = RoundedCornerShape(20.dp), color = colors.surfaceContainer.copy(alpha = .78f), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .32f)), shadowElevation = 20.dp) {
             Column(Modifier.padding(vertical = 8.dp)) {
                 items.forEach { item ->
                     if (item.separatorBefore) HorizontalDivider(Modifier.padding(vertical = 6.dp, horizontal = 12.dp), color = colors.outlineVariant)
