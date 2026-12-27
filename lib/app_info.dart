@@ -65,6 +65,14 @@ class AppInfoPage extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 6),
+              Text(
+                'WinDextop fork of Dextop by NarYuki · GPL-3.0-or-later',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
               if (updateAvailable)
                 M3EButton.tonal(
                   onPressed: onShowUpdate,

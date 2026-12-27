@@ -17,8 +17,8 @@ class DextopExpressive extends StatelessWidget {
   final Widget child;
 
   /// Seed colour for Dextop's theme: system Material You accent when known,
-  /// soft Iris purple fallback otherwise.
-  static Color seed = const Color(0xff6750a4);
+  /// Windows 11 blue fallback otherwise.
+  static Color seed = const Color(0xff0067c0); // WinDextop: Windows 11 accent blue
 
   /// Full OS Material You dynamic schemes reported by Android 12+.
   static Map<String, int>? systemLightPalette;

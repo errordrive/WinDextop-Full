@@ -1,3 +1,14 @@
+# WinDextop (full fork)
+
+WinDextop is a fork of [Dextop](https://github.com/NarYuki/Dextop) by NarYuki,
+rebranded with a Windows 11 accent theme for Nayem's Galaxy M53. All original
+features are kept: Samsung System (DeX) mode, Dextop Book mode, Linux
+containers, gaming, Android Auto and the experimental macOS runtime.
+Original copyright and the GPL-3.0-or-later license (see `LICENSE`) are
+retained unchanged. Full credit to the upstream Dextop project and contributors.
+
+---
+
 <p align="center">
   <img src="assets/dextop-readme-icon.png" alt="Dextop" width="192">
 </p>
